@@ -15,15 +15,15 @@ func _ready() -> void:
 	var bar := HBoxContainer.new()
 	bar.position = Vector2(16, 12)
 	bar.add_theme_font_override("font", font)
-	_add_button(bar, "Назад", _previous_level)
-	_add_button(bar, "Дальше", _next_level)
-	_add_button(bar, "Ход", _step)
-	_add_button(bar, "Сброс", _reset)
+	_add_button(bar, tr("Back"), _previous_level)
+	_add_button(bar, tr("Next"), _next_level)
+	_add_button(bar, tr("Step"), _step)
+	_add_button(bar, tr("Reset"), _reset)
 	add_child(bar)
 	_title = Label.new()
 	_title.position = Vector2(16, 52)
 	_title.add_theme_font_override("font", font)
-	_title.add_theme_color_override("font_color", Color(0.93, 0.95, 0.98))
+	_title.add_theme_color_override("font_color", Palette.ICE)
 	add_child(_title)
 	_view = TextureRect.new()
 	_view.position = Vector2(16, 84)
@@ -58,7 +58,7 @@ func _show_level() -> void:
 	var entry: Dictionary = _entries[_index]
 	var path := "res://resources/levels/level_%03d.json" % int(entry["level_id"])
 	if not FileAccess.file_exists(path):
-		_title.text = "Нет файла %s" % path
+		_title.text = tr("Missing file %s") % path
 		return
 	var level := LevelData.from_json_text(FileAccess.get_file_as_string(path))
 	if not level.is_valid():
@@ -74,7 +74,7 @@ func _show_level() -> void:
 	)
 	_view.texture = ImageTexture.create_from_image(image)
 	_view.custom_minimum_size = Vector2(image.get_width(), image.get_height())
-	_title.text = "Уровень %d, %s. Снято %d из %d. Слева силуэт, справа поле и зависимости." % [
+	_title.text = tr("Level %d, %s. Removed %d of %d. Silhouette on the left, board on the right.") % [
 		int(entry["level_id"]),
 		str(entry["name"]),
 		_removed,

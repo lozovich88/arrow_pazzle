@@ -14,8 +14,8 @@ static func render(board: BoardModel, solution: Array[int], title: String, remov
 	var width := GAP + panel + GAP + panel + GAP
 	var height := HEADER + panel + GAP
 	var image := Image.create(width, height, false, Image.FORMAT_RGBA8)
-	image.fill(Color(0.11, 0.14, 0.19))
-	_text(image, Vector2i(GAP, 8), title, Color(0.93, 0.95, 0.98))
+	image.fill(Color("021024"))
+	_text(image, Vector2i(GAP, 8), title, Color("C1E8FF"))
 	var removed := {}
 	var limit := mini(removed_count, solution.size())
 	for index in limit:
@@ -47,7 +47,7 @@ static func render_strip(board: BoardModel, solution: Array[int], title: String)
 	var columns := 3
 	var rows := 2
 	var image := Image.create(frame.get_width() * columns, frame.get_height() * rows, false, Image.FORMAT_RGBA8)
-	image.fill(Color(0.11, 0.14, 0.19))
+	image.fill(Color("021024"))
 	for index in frames.size():
 		var source: Image = frames[index]
 		var column := index % columns
@@ -75,7 +75,7 @@ static func _panel(
 	available: Dictionary,
 	step_of: Dictionary
 ) -> void:
-	var border := Color(0.55, 0.62, 0.72)
+	var border := Color("7DA0CA")
 	var panel_w := board.width * _cell
 	var panel_h := board.height * _cell
 	image.fill_rect(Rect2i(origin.x, origin.y, panel_w, 1), border)
@@ -87,7 +87,7 @@ static func _panel(
 			var cell := Vector2i(x, y)
 			if board.occupant(cell) == -1:
 				continue
-			var color := Color(0.62, 0.67, 0.76) if mask_only else Color(0.2, 0.25, 0.33)
+			var color := Color("5483B3") if mask_only else Color("052659")
 			image.fill_rect(Rect2i(origin.x + x * _cell, origin.y + y * _cell, _cell - 1, _cell - 1), color)
 	if mask_only:
 		return
@@ -98,14 +98,14 @@ static func _panel(
 			continue
 		var arrow: ArrowModel = board.arrows[arrow_id]
 		var free := available.has(arrow_id)
-		var color := Color(0.25, 0.86, 0.8) if free else Color(0.95, 0.96, 0.98)
+		var color := Color("C1E8FF") if free else Color("7DA0CA")
 		_arrow(image, origin, arrow, color)
 		if _cell >= 12 and step_of.has(arrow_id):
 			_text(
 				image,
 				origin + Vector2i(arrow.origin.x * _cell + 2, arrow.origin.y * _cell + 2),
 				str(int(step_of[arrow_id])),
-				Color(0.11, 0.14, 0.19)
+				Color("021024")
 			)
 
 
@@ -122,7 +122,7 @@ static func _dependencies(image: Image, origin: Vector2i, board: BoardModel, rem
 				var blocker: ArrowModel = board.arrows[blocker_id]
 				var from := Vector2(origin) + Vector2(arrow.origin.x + 0.5, arrow.origin.y + 0.5) * _cell
 				var to := Vector2(origin) + Vector2(blocker.origin.x + 0.5, blocker.origin.y + 0.5) * _cell
-				_line(image, from, to, Color(0.86, 0.34, 0.38))
+				_line(image, from, to, Color("C1E8FF"))
 				break
 			cell += step
 

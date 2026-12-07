@@ -29,16 +29,26 @@ var _ad_policy: AdPolicy
 var _save: SaveManager
 var _menu: Control
 var _level_select: Control
+var _menu_button: Button
 var _menu_play: Button
+var _menu_levels: Button
+var _menu_generator: Button
+var _menu_language: Button
+var _menu_subtitle: Label
 var _menu_sound: Button
 var _menu_vibration: Button
 var _level_scroll: ScrollContainer
 var _level_grid: GridContainer
 var _level_buttons: Array[Button] = []
 var _loaded_level: int = 0
+var _level_title: Label
+var _level_back: Button
 var _victory: Control
 var _victory_text: Label
 var _victory_next: Button
+var _victory_menu: Button
+var _victory_level: int = 0
+var _victory_has_next: bool = false
 
 
 func _ready() -> void:
@@ -58,6 +68,7 @@ func _ready() -> void:
 	add_child(_audio)
 	_save = _SaveManager.new()
 	_save.load_from(_SaveManager.SAVE_PATH)
+	TranslationServer.set_locale(_save.locale)
 	_save.apply_to_audio(_audio)
 	_ad_policy = _AdPolicy.new()
 	_save.apply_to_policy(_ad_policy)
@@ -71,11 +82,12 @@ func _ready() -> void:
 	_sound_button.pressed.connect(_on_sound_toggled)
 	_vibration_button.pressed.connect(_on_vibration_toggled)
 	_board.arrow_tapped.connect(_on_arrow_tapped)
+	_apply_theme()
 	_build_menu_button()
 	_build_menu()
 	_build_level_select()
 	_build_victory()
-	_refresh_audio_buttons()
+	_apply_copy()
 	get_viewport().size_changed.connect(_on_viewport_resized)
 	_show_main_menu(false)
 
@@ -84,7 +96,7 @@ func _start_level(resume: bool) -> void:
 	if _victory != null:
 		_victory.visible = false
 	var level := _load_level()
-	_title.text = "Уровень %d" % _save.current_level
+	_title.text = tr("Level %d") % _save.current_level
 	_loaded_level = _save.current_level
 	if not level.is_valid():
 		_lives.text = ""
@@ -124,7 +136,7 @@ func _start_level(resume: bool) -> void:
 	if _session.is_failed():
 		_game_over.visible = true
 	if _session.is_cleared():
-		_message.text = "Поле очищено"
+		_message.text = tr("Board cleared")
 		_message.visible = true
 	_on_viewport_resized()
 
@@ -137,7 +149,7 @@ func _load_level() -> LevelData:
 		path = LEVEL_PATH
 	if not FileAccess.file_exists(path):
 		var missing := LevelData.new()
-		missing.errors.append("Файл уровня не найден")
+		missing.errors.append(tr("Level file was not found"))
 		return missing
 	return LevelData.from_json_text(FileAccess.get_file_as_string(path))
 
@@ -237,7 +249,7 @@ func _request_reward(placement: String, on_success: Callable) -> void:
 		on_success.call()
 		return
 	if not _ads.is_rewarded_available():
-		_message.text = "Реклама недоступна"
+		_message.text = tr("Ads unavailable")
 		_message.visible = true
 		return
 	_ads.show_rewarded(placement, func(success: bool) -> void:
@@ -312,16 +324,16 @@ func _on_vibration_toggled() -> void:
 
 
 func _refresh_audio_buttons() -> void:
-	_apply_toggle(_sound_button, "Звук", _audio.sound_enabled)
-	_apply_toggle(_vibration_button, "Вибро", _audio.vibration_enabled)
+	_apply_toggle(_sound_button, tr("Sound"), _audio.sound_enabled)
+	_apply_toggle(_vibration_button, tr("Vibration"), _audio.vibration_enabled)
 	if _menu_sound != null:
-		_apply_toggle(_menu_sound, "Звук", _audio.sound_enabled)
+		_apply_toggle(_menu_sound, tr("Sound"), _audio.sound_enabled)
 	if _menu_vibration != null:
-		_apply_toggle(_menu_vibration, "Вибро", _audio.vibration_enabled)
+		_apply_toggle(_menu_vibration, tr("Vibration"), _audio.vibration_enabled)
 
 
 func _apply_toggle(button: Button, label: String, enabled: bool) -> void:
-	button.text = label if enabled else "%s выкл" % label
+	button.text = label if enabled else tr("%s off") % label
 	button.modulate = Color(1, 1, 1, 1) if enabled else Color(1, 1, 1, 0.45)
 
 
@@ -346,27 +358,25 @@ func _update_restore_button() -> void:
 
 
 func _show_lives(lives: int, max_lives: int) -> void:
+	_lives.add_theme_color_override("font_color", Palette.INK)
 	var parts: PackedStringArray = PackedStringArray()
 	for index in max_lives:
-		if index < lives:
-			parts.append("[color=#e85d4c]♥[/color]")
-		else:
-			parts.append("[color=#5c616b]♥[/color]")
-	_lives.text = " ".join(parts)
+		parts.append("♥" if index < lives else "♡")
+	_lives.text = "  ".join(parts)
 
 
 func _build_menu_button() -> void:
-	var button := Button.new()
-	button.text = "Меню"
-	button.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	button.offset_left = 16.0
-	button.offset_top = -108.0
-	button.offset_right = 150.0
-	button.offset_bottom = -40.0
-	_style_button(button, Color(0.22, 0.38, 0.56))
-	_apply_font(button, 20)
-	button.pressed.connect(_on_menu_pressed)
-	add_child(button)
+	_menu_button = Button.new()
+	_menu_button.text = tr("Menu")
+	_menu_button.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_menu_button.offset_left = 16.0
+	_menu_button.offset_top = -108.0
+	_menu_button.offset_right = 150.0
+	_menu_button.offset_bottom = -40.0
+	_style_button(_menu_button, Palette.BLUE)
+	_apply_font(_menu_button, 20)
+	_menu_button.pressed.connect(_on_menu_pressed)
+	add_child(_menu_button)
 
 
 func _build_menu() -> void:
@@ -376,38 +386,47 @@ func _build_menu() -> void:
 	title.text = "Arrow Puzzle"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_apply_font(title, 52)
-	title.add_theme_color_override("font_color", Color(0.93, 0.94, 0.95))
+	title.add_theme_color_override("font_color", Palette.ICE)
 	box.add_child(title)
-	var subtitle := Label.new()
-	subtitle.text = "Снимай стрелки, пока поле не опустеет"
-	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_apply_font(subtitle, 22)
-	subtitle.add_theme_color_override("font_color", Color(0.7, 0.75, 0.8))
-	box.add_child(subtitle)
-	_menu_play = _action_button("Играть", Color(0.91, 0.365, 0.298))
+	_menu_subtitle = Label.new()
+	_menu_subtitle.text = tr("Clear the arrows until the board is empty")
+	_menu_subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_menu_subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_apply_font(_menu_subtitle, 22)
+	_menu_subtitle.add_theme_color_override("font_color", Palette.STEEL)
+	box.add_child(_menu_subtitle)
+	_menu_play = _action_button(tr("Play"), Palette.ICE)
 	_menu_play.custom_minimum_size = Vector2(0, 76)
 	_menu_play.pressed.connect(_on_play_pressed)
 	box.add_child(_menu_play)
-	var levels := _action_button("Уровни", Color(0.22, 0.38, 0.56))
-	levels.custom_minimum_size = Vector2(0, 76)
-	levels.pressed.connect(_show_level_select)
-	box.add_child(levels)
+	_menu_levels = _action_button(tr("Levels"), Palette.BLUE)
+	_menu_levels.custom_minimum_size = Vector2(0, 76)
+	_menu_levels.pressed.connect(_show_level_select)
+	box.add_child(_menu_levels)
+	_menu_generator = _action_button(tr("Generator"), Palette.BLUE)
+	_menu_generator.custom_minimum_size = Vector2(0, 76)
+	_menu_generator.pressed.connect(_open_generator)
+	box.add_child(_menu_generator)
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(spacer)
 	var toggles := HBoxContainer.new()
 	toggles.add_theme_constant_override("separation", 16)
-	_menu_sound = _action_button("Звук", Color(0.22, 0.38, 0.56))
+	_menu_sound = _action_button(tr("Sound"), Palette.NAVY)
 	_menu_sound.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_menu_sound.custom_minimum_size = Vector2(0, 64)
 	_menu_sound.pressed.connect(_on_sound_toggled)
-	_menu_vibration = _action_button("Вибро", Color(0.22, 0.38, 0.56))
+	_menu_vibration = _action_button(tr("Vibration"), Palette.NAVY)
 	_menu_vibration.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_menu_vibration.custom_minimum_size = Vector2(0, 64)
 	_menu_vibration.pressed.connect(_on_vibration_toggled)
+	_menu_language = _action_button("EN", Palette.NAVY)
+	_menu_language.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_menu_language.custom_minimum_size = Vector2(0, 64)
+	_menu_language.pressed.connect(_on_language)
 	toggles.add_child(_menu_sound)
 	toggles.add_child(_menu_vibration)
+	toggles.add_child(_menu_language)
 	box.add_child(toggles)
 	add_child(_menu)
 
@@ -415,12 +434,12 @@ func _build_menu() -> void:
 func _build_level_select() -> void:
 	_level_select = _screen()
 	var box := _column(_level_select)
-	var title := Label.new()
-	title.text = "Уровни"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_apply_font(title, 40)
-	title.add_theme_color_override("font_color", Color(0.93, 0.94, 0.95))
-	box.add_child(title)
+	_level_title = Label.new()
+	_level_title.text = tr("Levels")
+	_level_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_apply_font(_level_title, 40)
+	_level_title.add_theme_color_override("font_color", Palette.ICE)
+	box.add_child(_level_title)
 	_level_scroll = ScrollContainer.new()
 	_level_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_level_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -432,7 +451,7 @@ func _build_level_select() -> void:
 	_level_scroll.resized.connect(_fit_level_grid)
 	_level_scroll.add_child(_level_grid)
 	box.add_child(_level_scroll)
-	for level_id in LEVEL_COUNT:
+	for level_id in _level_count():
 		var button := Button.new()
 		button.custom_minimum_size = Vector2(0, 108)
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -440,10 +459,10 @@ func _build_level_select() -> void:
 		_apply_font(button, 18)
 		_level_grid.add_child(button)
 		_level_buttons.append(button)
-	var back := _action_button("Назад", Color(0.22, 0.38, 0.56))
-	back.custom_minimum_size = Vector2(0, 68)
-	back.pressed.connect(_show_main_menu.bind(true))
-	box.add_child(back)
+	_level_back = _action_button(tr("Back"), Palette.BLUE)
+	_level_back.custom_minimum_size = Vector2(0, 68)
+	_level_back.pressed.connect(_show_main_menu.bind(true))
+	box.add_child(_level_back)
 	_level_select.visible = false
 	add_child(_level_select)
 
@@ -454,7 +473,7 @@ func _build_victory() -> void:
 	_victory.mouse_filter = Control.MOUSE_FILTER_STOP
 	_victory.visible = false
 	var dimmer := ColorRect.new()
-	dimmer.color = Color(0.04, 0.045, 0.05, 0.62)
+	dimmer.color = Color(Palette.INK, 0.78)
 	dimmer.set_anchors_preset(Control.PRESET_FULL_RECT)
 	dimmer.mouse_filter = Control.MOUSE_FILTER_STOP
 	_victory.add_child(dimmer)
@@ -464,7 +483,7 @@ func _build_victory() -> void:
 	card.offset_top = -160.0
 	card.offset_right = 220.0
 	card.offset_bottom = 160.0
-	card.add_theme_stylebox_override("panel", _flat(Color(0.16, 0.176, 0.204)))
+	card.add_theme_stylebox_override("panel", _flat(Palette.NAVY))
 	_victory.add_child(card)
 	_victory_text = Label.new()
 	_victory_text.set_anchors_preset(Control.PRESET_TOP_WIDE)
@@ -476,9 +495,9 @@ func _build_victory() -> void:
 	_victory_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_victory_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_apply_font(_victory_text, 28)
-	_victory_text.add_theme_color_override("font_color", Color(0.95, 0.95, 0.96))
+	_victory_text.add_theme_color_override("font_color", Palette.ICE)
 	card.add_child(_victory_text)
-	_victory_next = _action_button("Дальше", Color(0.22, 0.38, 0.56))
+	_victory_next = _action_button(tr("Next"), Palette.ICE)
 	_victory_next.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_victory_next.offset_left = -140.0
 	_victory_next.offset_top = -148.0
@@ -486,22 +505,24 @@ func _build_victory() -> void:
 	_victory_next.offset_bottom = -84.0
 	_victory_next.pressed.connect(_on_next_level)
 	card.add_child(_victory_next)
-	var menu := _action_button("В меню", Color(0.24, 0.27, 0.32))
-	menu.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	menu.offset_left = -140.0
-	menu.offset_top = -72.0
-	menu.offset_right = 140.0
-	menu.offset_bottom = -16.0
-	menu.pressed.connect(_on_victory_menu)
-	card.add_child(menu)
+	_victory_menu = _action_button(tr("Menu"), Palette.NAVY)
+	_victory_menu.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_victory_menu.offset_left = -140.0
+	_victory_menu.offset_top = -72.0
+	_victory_menu.offset_right = 140.0
+	_victory_menu.offset_bottom = -16.0
+	_victory_menu.pressed.connect(_on_victory_menu)
+	card.add_child(_victory_menu)
 	add_child(_victory)
 
 
 func _show_victory(completed: int, has_next: bool) -> void:
+	_victory_level = completed
+	_victory_has_next = has_next
 	if has_next:
-		_victory_text.text = "Уровень %d пройден" % completed
+		_victory_text.text = tr("Level %d complete") % completed
 	else:
-		_victory_text.text = "Все уровни пройдены"
+		_victory_text.text = tr("All levels complete")
 	_victory_next.visible = has_next
 	_victory.visible = true
 
@@ -523,7 +544,7 @@ func _show_main_menu(play_sound: bool) -> void:
 	if _victory != null:
 		_victory.visible = false
 	_persist_run()
-	_menu_play.text = "Продолжить" if _save.run_active else "Играть"
+	_menu_play.text = tr("Continue") if _save.run_active else tr("Play")
 	_menu.visible = true
 	_level_select.visible = false
 
@@ -538,6 +559,65 @@ func _show_level_select() -> void:
 
 func _on_menu_pressed() -> void:
 	_show_main_menu(true)
+
+
+func _on_language() -> void:
+	_audio.play_tap()
+	_save.locale = "en" if _save.locale == "ru" else "ru"
+	TranslationServer.set_locale(_save.locale)
+	_persist()
+	_apply_copy()
+	if _victory != null and _victory.visible:
+		_show_victory(_victory_level, _victory_has_next)
+
+
+func _apply_theme() -> void:
+	var background := $Background as ColorRect
+	background.color = Palette.STEEL
+	background.visible = true
+	_title.add_theme_color_override("font_color", Palette.INK)
+	_message.add_theme_color_override("font_color", Palette.INK)
+	_game_over_text.add_theme_color_override("font_color", Palette.ICE)
+	_style_button(_retry, Palette.ICE)
+	_style_button(_continue_button, Palette.BLUE)
+	_style_button(_hint_button, Palette.BLUE)
+	_style_button(_sound_button, Palette.NAVY)
+	_style_button(_vibration_button, Palette.NAVY)
+	_style_button(_restore_button, Palette.BLUE)
+	var dimmer := $GameOver/Dimmer as ColorRect
+	dimmer.color = Color(Palette.INK, 0.78)
+	var card := $GameOver/Card as Panel
+	card.add_theme_stylebox_override("panel", _flat(Palette.NAVY))
+
+
+func _apply_copy() -> void:
+	_menu_button.text = tr("Menu")
+	_menu_subtitle.text = tr("Clear the arrows until the board is empty")
+	_menu_levels.text = tr("Levels")
+	_menu_generator.text = tr("Generator")
+	_menu_language.text = "RU" if Locale.language() == "ru" else "EN"
+	_level_title.text = tr("Levels")
+	_level_back.text = tr("Back")
+	_hint_button.text = tr("Hint")
+	_restore_button.text = tr("Life")
+	_retry.text = tr("Retry")
+	_continue_button.text = tr("Continue")
+	_game_over_text.text = tr("Out of lives")
+	_victory_next.text = tr("Next")
+	_victory_menu.text = tr("Menu")
+	if _menu.visible:
+		_menu_play.text = tr("Continue") if _save.run_active else tr("Play")
+	if _loaded_level > 0:
+		_title.text = tr("Level %d") % _save.current_level
+	if _message.visible and _session != null and _session.is_cleared():
+		_message.text = tr("Board cleared")
+	_refresh_audio_buttons()
+	_refresh_level_buttons()
+
+
+func _open_generator() -> void:
+	_audio.play_tap()
+	get_tree().change_scene_to_file("res://scenes/tools/LevelGenerator.tscn")
 
 
 func _on_play_pressed() -> void:
@@ -574,15 +654,15 @@ func _refresh_level_buttons() -> void:
 		button.disabled = locked
 		if locked:
 			button.text = str(level_id)
-			_style_button(button, Color(0.18, 0.2, 0.23))
+			_style_button(button, Palette.INK)
 		else:
 			button.text = "%d\n%s" % [level_id, _level_name(level_id)]
 			if level_id == _save.current_level:
-				_style_button(button, Color(0.22, 0.38, 0.56))
+				_style_button(button, Palette.ICE)
 			elif level_id < _save.max_unlocked_level:
-				_style_button(button, Color(0.18, 0.34, 0.3))
+				_style_button(button, Palette.BLUE)
 			else:
-				_style_button(button, Color(0.24, 0.27, 0.32))
+				_style_button(button, Palette.NAVY)
 
 
 func _fit_level_grid() -> void:
@@ -592,42 +672,36 @@ func _fit_level_grid() -> void:
 
 
 func _level_name(level_id: int) -> String:
-	var names := PackedStringArray([
-		"Звезда",
-		"Сердце",
-		"Дом",
-		"Молния",
-		"Лапа",
-		"Лампа",
-		"Ракета",
-		"Кофе",
-		"Нота",
-		"Бриллиант",
-		"Тележка",
-		"Зонт",
-		"Мяч",
-		"Пицца",
-		"Робот",
-		"Самолёт",
-		"Подарок",
-		"Машина",
-		"Пазл",
-		"Замок",
-	])
-	if level_id < 1 or level_id > names.size():
-		return "Уровень %d" % level_id
-	return names[level_id - 1]
+	var named := Locale.level_name(level_id - 1)
+	if not named.is_empty():
+		return named
+	var path := "res://resources/levels/level_%03d.json" % level_id
+	if FileAccess.file_exists(path):
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if typeof(parsed) == TYPE_DICTIONARY:
+			var data: Dictionary = parsed
+			var level_name := str(data.get("name", ""))
+			if not level_name.is_empty():
+				return tr(level_name)
+	return tr("Level %d") % level_id
+
+
+func _level_count() -> int:
+	var count := LEVEL_COUNT
+	var next := count + 1
+	while FileAccess.file_exists("res://resources/levels/level_%03d.json" % next):
+		count = next
+		next += 1
+		if next > 999:
+			break
+	return count
 
 
 func _screen() -> Control:
 	var screen := Control.new()
 	screen.set_anchors_preset(Control.PRESET_FULL_RECT)
 	screen.mouse_filter = Control.MOUSE_FILTER_STOP
-	var background := ColorRect.new()
-	background.color = Color(0.109804, 0.121569, 0.141176)
-	background.set_anchors_preset(Control.PRESET_FULL_RECT)
-	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	screen.add_child(background)
+	screen.add_child(Palette.background())
 	return screen
 
 
@@ -661,18 +735,21 @@ func _style_button(button: Button, color: Color) -> void:
 	button.add_theme_stylebox_override("normal", normal)
 	button.add_theme_stylebox_override("hover", normal)
 	button.add_theme_stylebox_override("pressed", pressed)
-	button.add_theme_stylebox_override("disabled", _flat(Color(0.16, 0.17, 0.19)))
-	button.add_theme_color_override("font_color", Color(0.95, 0.96, 0.97))
-	button.add_theme_color_override("font_disabled_color", Color(0.45, 0.48, 0.52))
+	var label := Palette.INK if Palette.on_light(color) else Palette.ICE
+	button.add_theme_stylebox_override("disabled", _flat(Palette.INK))
+	button.add_theme_color_override("font_color", label)
+	button.add_theme_color_override("font_hover_color", label)
+	button.add_theme_color_override("font_pressed_color", label)
+	button.add_theme_color_override("font_disabled_color", Palette.STEEL)
 
 
 func _flat(color: Color) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()
 	box.bg_color = color
-	box.corner_radius_top_left = 16
-	box.corner_radius_top_right = 16
-	box.corner_radius_bottom_right = 16
-	box.corner_radius_bottom_left = 16
+	box.corner_radius_top_left = 24
+	box.corner_radius_top_right = 24
+	box.corner_radius_bottom_right = 24
+	box.corner_radius_bottom_left = 24
 	return box
 
 

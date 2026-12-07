@@ -14,6 +14,7 @@ func _initialize() -> void:
 	failed += preload("res://tests/test_pack_solver.gd").new().run()
 	failed += preload("res://tests/test_svg_mask.gd").new().run()
 	failed += preload("res://tests/test_level_generator.gd").new().run()
+	failed += preload("res://tests/test_locale.gd").new().run()
 	failed += preload("res://tests/test_pack_levels.gd").new().run()
 	if failed == 0:
 		print("ALL TESTS PASSED")

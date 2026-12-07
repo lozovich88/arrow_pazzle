@@ -42,36 +42,36 @@ func is_empty() -> bool:
 
 func try_add_arrow(arrow: ArrowModel) -> String:
 	if arrows.has(arrow.id):
-		return "Повторяющийся id стрелки %d" % arrow.id
+		return "Duplicate arrow id %d" % arrow.id
 	if arrow.length < 1:
-		return "Длина стрелки %d должна быть больше нуля" % arrow.id
+		return "Arrow %d length must be greater than zero" % arrow.id
 	var step := Direction.vector(arrow.direction)
 	if step == Vector2i.ZERO:
-		return "У стрелки %d нет направления" % arrow.id
+		return "Arrow %d has no direction" % arrow.id
 	var own_cells: Dictionary = {}
 	var arrow_cells := arrow.cells()
 	if arrow_cells.size() != arrow.length:
-		return "Длина стрелки %d не совпадает с её клетками" % arrow.id
+		return "Arrow %d length does not match its cells" % arrow.id
 	var previous := Vector2i(-1, -1)
 	for index in arrow_cells.size():
 		var cell: Vector2i = arrow_cells[index]
 		if not contains(cell):
-			return "Стрелка %d выходит за поле в клетке %d,%d" % [arrow.id, cell.x, cell.y]
+			return "Arrow %d leaves the board at %d,%d" % [arrow.id, cell.x, cell.y]
 		if index > 0:
 			var delta := cell - previous
 			if absi(delta.x) + absi(delta.y) != 1:
-				return "Стрелка %d разорвана" % arrow.id
+				return "Arrow %d is broken" % arrow.id
 		var cell_index := _index(cell)
 		if own_cells.has(cell_index):
-			return "Стрелка %d пересекает сама себя" % arrow.id
+			return "Arrow %d crosses itself" % arrow.id
 		if _occupancy[cell_index] != -1:
-			return "Стрелка %d пересекает стрелку %d" % [arrow.id, _occupancy[cell_index]]
+			return "Arrow %d crosses arrow %d" % [arrow.id, _occupancy[cell_index]]
 		own_cells[cell_index] = true
 		previous = cell
 	var ray := arrow.head() + step
 	while contains(ray):
 		if own_cells.has(_index(ray)):
-			return "Стрелка %d блокирует сама себя" % arrow.id
+			return "Arrow %d blocks itself" % arrow.id
 		ray += step
 	arrows[arrow.id] = arrow
 	for cell in arrow.cells():

@@ -16,7 +16,7 @@ static func from_json_text(text: String) -> LevelData:
 	level.board = BoardModel.new(1, 1)
 	var parsed: Variant = JSON.parse_string(text)
 	if typeof(parsed) != TYPE_DICTIONARY:
-		level.errors.append("Файл уровня должен содержать объект JSON")
+		level.errors.append("Level file must contain a JSON object")
 		return level
 	var data: Dictionary = parsed
 	level.width = int(data.get("width", 0))
@@ -24,31 +24,31 @@ static func from_json_text(text: String) -> LevelData:
 	level.lives = int(data.get("lives", 0))
 	level.difficulty = str(data.get("difficulty", ""))
 	if level.width < 1 or level.height < 1:
-		level.errors.append("Размер поля должен быть больше нуля")
+		level.errors.append("Board size must be greater than zero")
 		return level
 	if level.lives < 1:
-		level.errors.append("Стартовое число жизней должно быть больше нуля")
+		level.errors.append("Starting lives must be greater than zero")
 	if level.difficulty.is_empty():
-		level.errors.append("Не задана сложность")
+		level.errors.append("Difficulty is missing")
 	var draft := BoardModel.new(level.width, level.height)
 	level.board = draft
 	var arrows_value: Variant = data.get("arrows", null)
 	if typeof(arrows_value) != TYPE_ARRAY:
-		level.errors.append("Список стрелок отсутствует")
+		level.errors.append("Arrow list is missing")
 		return level
 	var arrows: Array = arrows_value
 	var seen_ids: Dictionary = {}
 	for item in arrows:
 		if typeof(item) != TYPE_DICTIONARY:
-			level.errors.append("Описание стрелки должно быть объектом")
+			level.errors.append("Arrow description must be an object")
 			continue
 		var arrow_data: Dictionary = item
 		if not arrow_data.has("id"):
-			level.errors.append("У стрелки нет id")
+			level.errors.append("Arrow has no id")
 			continue
 		var arrow_id := int(arrow_data["id"])
 		if seen_ids.has(arrow_id):
-			level.errors.append("Повторяющийся id стрелки %d" % arrow_id)
+			level.errors.append("Duplicate arrow id %d" % arrow_id)
 			continue
 		seen_ids[arrow_id] = true
 		if (
@@ -57,11 +57,11 @@ static func from_json_text(text: String) -> LevelData:
 			or not arrow_data.has("dir")
 			or not arrow_data.has("length")
 		):
-			level.errors.append("У стрелки %d неполное описание" % arrow_id)
+			level.errors.append("Arrow %d is incomplete" % arrow_id)
 			continue
 		var direction_text := str(arrow_data["dir"])
 		if not Direction.is_valid_name(direction_text):
-			level.errors.append("Неизвестное направление у стрелки %d" % arrow_id)
+			level.errors.append("Unknown direction on arrow %d" % arrow_id)
 			continue
 		var arrow: ArrowModel
 		if arrow_data.has("pts"):
@@ -81,14 +81,14 @@ static func from_json_text(text: String) -> LevelData:
 		if not placement_error.is_empty():
 			level.errors.append(placement_error)
 	if not data.has("arrow_count"):
-		level.errors.append("Не задано количество стрелок")
+		level.errors.append("Arrow count is missing")
 	else:
 		level.arrow_count = int(data["arrow_count"])
 		if level.arrow_count != arrows.size():
-			level.errors.append("Количество стрелок не совпадает со списком")
+			level.errors.append("Arrow count does not match the list")
 	var solution_value: Variant = data.get("solution", null)
 	if typeof(solution_value) != TYPE_ARRAY:
-		level.errors.append("Решение уровня не задано")
+		level.errors.append("Level solution is missing")
 		return level
 	for step in solution_value:
 		level.solution.append(int(step))
@@ -96,10 +96,10 @@ static func from_json_text(text: String) -> LevelData:
 		return level
 	var solved := LevelSolver.solve(draft)
 	if not solved.solved:
-		level.errors.append("Уровень не имеет решения")
+		level.errors.append("Level has no solution")
 		return level
 	if not LevelSolver.replay(draft, level.solution):
-		level.errors.append("Записанное решение не очищает поле")
+		level.errors.append("Recorded solution does not clear the board")
 	return level
 
 
@@ -110,10 +110,10 @@ func is_valid() -> bool:
 static func _arrow_from_points(arrow_id: int, arrow_data: Dictionary, direction_text: String) -> Variant:
 	var points_value: Variant = arrow_data["pts"]
 	if typeof(points_value) != TYPE_ARRAY:
-		return "Путь стрелки %d должен быть списком" % arrow_id
+		return "Arrow %d path must be a list" % arrow_id
 	var points: Array = points_value
 	if points.size() < 2 or points.size() % 2 != 0:
-		return "Путь стрелки %d записан не парами координат" % arrow_id
+		return "Arrow %d path must be coordinate pairs" % arrow_id
 	var cells: Array[Vector2i] = []
 	for index in range(0, points.size(), 2):
 		cells.append(Vector2i(int(points[index]), int(points[index + 1])))

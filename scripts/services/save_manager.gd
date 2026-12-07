@@ -12,6 +12,7 @@ var lives: int = DEFAULT_LIVES
 var hints: int = 0
 var sound_enabled: bool = true
 var vibration_enabled: bool = true
+var locale: String = "en"
 var ads_removed: bool = false
 var completed_since_interstitial: int = 0
 var skip_next_interstitial: bool = false
@@ -41,6 +42,11 @@ func load_from(path: String) -> void:
 	hints = maxi(int(config.get_value("progress", "hints", 0)), 0)
 	sound_enabled = bool(config.get_value("settings", "sound", true))
 	vibration_enabled = bool(config.get_value("settings", "vibration", true))
+	locale = str(config.get_value("settings", "locale", "en"))
+	if not locale.begins_with("ru"):
+		locale = "en"
+	else:
+		locale = "ru"
 	ads_removed = bool(config.get_value("ads", "removed", false))
 	completed_since_interstitial = maxi(int(config.get_value("ads", "completed_since_interstitial", 0)), 0)
 	skip_next_interstitial = bool(config.get_value("ads", "skip_next_interstitial", false))
@@ -72,6 +78,7 @@ func save_to(path: String) -> void:
 	config.set_value("progress", "hints", hints)
 	config.set_value("settings", "sound", sound_enabled)
 	config.set_value("settings", "vibration", vibration_enabled)
+	config.set_value("settings", "locale", locale)
 	config.set_value("ads", "removed", ads_removed)
 	config.set_value("ads", "completed_since_interstitial", completed_since_interstitial)
 	config.set_value("ads", "skip_next_interstitial", skip_next_interstitial)
@@ -152,6 +159,7 @@ func _apply_defaults() -> void:
 	hints = 0
 	sound_enabled = true
 	vibration_enabled = true
+	locale = "en"
 	ads_removed = false
 	completed_since_interstitial = 0
 	skip_next_interstitial = false

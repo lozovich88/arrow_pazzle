@@ -4,25 +4,25 @@
 [ext_resource type="Script" path="res://scripts/view/board.gd" id="2_board"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
-bg_color = Color(0.16, 0.176, 0.204, 1)
-corner_radius_top_left = 18
-corner_radius_top_right = 18
-corner_radius_bottom_right = 18
-corner_radius_bottom_left = 18
+bg_color = Color(0.019608, 0.14902, 0.34902, 1)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_button"]
-bg_color = Color(0.91, 0.365, 0.298, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
+bg_color = Color(0.756863, 0.909804, 1, 1)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hint"]
-bg_color = Color(0.22, 0.38, 0.56, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
+bg_color = Color(0.329412, 0.513725, 0.701961, 1)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
 
 [node name="Game" type="Control"]
 layout_mode = 3
@@ -42,7 +42,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.109804, 0.121569, 0.141176, 1)
+color = Color(0.490196, 0.627451, 0.792157, 1)
 
 [node name="Title" type="Label" parent="."]
 layout_mode = 1
@@ -54,9 +54,9 @@ offset_right = -24.0
 offset_bottom = 92.0
 grow_horizontal = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.93, 0.94, 0.95, 1)
+theme_override_colors/font_color = Color(0.756863, 0.909804, 1, 1)
 theme_override_font_sizes/font_size = 36
-text = "Уровень 1"
+text = "Level 1"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -66,12 +66,12 @@ offset_left = 12.0
 offset_top = 28.0
 offset_right = 158.0
 offset_bottom = 80.0
-theme_override_colors/font_color = Color(0.93, 0.96, 1, 1)
+theme_override_colors/font_color = Color(0.756863, 0.909804, 1, 1)
 theme_override_font_sizes/font_size = 16
 theme_override_styles/normal = SubResource("StyleBoxFlat_hint")
 theme_override_styles/hover = SubResource("StyleBoxFlat_hint")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_hint")
-text = "Звук"
+text = "Sound"
 
 [node name="VibrationToggle" type="Button" parent="."]
 layout_mode = 1
@@ -83,12 +83,12 @@ offset_top = 28.0
 offset_right = -12.0
 offset_bottom = 80.0
 grow_horizontal = 0
-theme_override_colors/font_color = Color(0.93, 0.96, 1, 1)
+theme_override_colors/font_color = Color(0.756863, 0.909804, 1, 1)
 theme_override_font_sizes/font_size = 16
 theme_override_styles/normal = SubResource("StyleBoxFlat_hint")
 theme_override_styles/hover = SubResource("StyleBoxFlat_hint")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_hint")
-text = "Вибро"
+text = "Vibration"
 
 [node name="RestoreLife" type="Button" parent="."]
 visible = false
@@ -101,12 +101,12 @@ offset_top = 92.0
 offset_right = -12.0
 offset_bottom = 140.0
 grow_horizontal = 0
-theme_override_colors/font_color = Color(0.93, 0.96, 1, 1)
+theme_override_colors/font_color = Color(0.756863, 0.909804, 1, 1)
 theme_override_font_sizes/font_size = 16
 theme_override_styles/normal = SubResource("StyleBoxFlat_hint")
 theme_override_styles/hover = SubResource("StyleBoxFlat_hint")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_hint")
-text = "Жизнь"
+text = "Life"
 
 [node name="Lives" type="Label" parent="."]
 layout_mode = 1
@@ -118,9 +118,9 @@ offset_right = -24.0
 offset_bottom = 148.0
 grow_horizontal = 2
 mouse_filter = 2
+theme_override_colors/font_color = Color(0.007843, 0.062745, 0.141176, 1)
 theme_override_font_sizes/font_size = 28
-bbcode_enabled = true
-text = "[color=#e85d4c]♥[/color] [color=#e85d4c]♥[/color] [color=#e85d4c]♥[/color]"
+text = "♥  ♥  ♥"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -140,12 +140,12 @@ offset_right = 120.0
 offset_bottom = -40.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_override_colors/font_color = Color(0.93, 0.96, 1, 1)
+theme_override_colors/font_color = Color(0.756863, 0.909804, 1, 1)
 theme_override_font_sizes/font_size = 24
 theme_override_styles/normal = SubResource("StyleBoxFlat_hint")
 theme_override_styles/hover = SubResource("StyleBoxFlat_hint")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_hint")
-text = "Подсказка"
+text = "Hint"
 
 [node name="Message" type="Label" parent="."]
 visible = false
@@ -162,9 +162,9 @@ offset_bottom = -120.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.96, 0.87, 0.55, 1)
+theme_override_colors/font_color = Color(0.756863, 0.909804, 1, 1)
 theme_override_font_sizes/font_size = 32
-text = "Поле очищено"
+text = "Board cleared"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
@@ -187,7 +187,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 0
-color = Color(0.04, 0.045, 0.05, 0.62)
+color = Color(0.007843, 0.062745, 0.141176, 0.78)
 
 [node name="Card" type="Panel" parent="GameOver"]
 layout_mode = 1
@@ -214,9 +214,9 @@ offset_top = 24.0
 offset_right = -24.0
 offset_bottom = 88.0
 grow_horizontal = 2
-theme_override_colors/font_color = Color(0.95, 0.95, 0.96, 1)
+theme_override_colors/font_color = Color(0.756863, 0.909804, 1, 1)
 theme_override_font_sizes/font_size = 30
-text = "Жизни закончились"
+text = "Out of lives"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -233,13 +233,13 @@ offset_right = 120.0
 offset_bottom = 44.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_colors/font_color = Color(0.98, 0.97, 0.96, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_color = Color(0.007843, 0.062745, 0.141176, 1)
+theme_override_colors/font_hover_color = Color(0.007843, 0.062745, 0.141176, 1)
 theme_override_font_sizes/font_size = 26
 theme_override_styles/normal = SubResource("StyleBoxFlat_button")
 theme_override_styles/hover = SubResource("StyleBoxFlat_button")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_button")
-text = "Ещё раз"
+text = "Retry"
 
 [node name="Continue" type="Button" parent="GameOver/Card"]
 layout_mode = 1
@@ -254,9 +254,9 @@ offset_right = 120.0
 offset_bottom = 124.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_colors/font_color = Color(0.93, 0.96, 1, 1)
+theme_override_colors/font_color = Color(0.756863, 0.909804, 1, 1)
 theme_override_font_sizes/font_size = 22
 theme_override_styles/normal = SubResource("StyleBoxFlat_hint")
 theme_override_styles/hover = SubResource("StyleBoxFlat_hint")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_hint")
-text = "Продолжить"
+text = "Continue"

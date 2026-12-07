@@ -8,11 +8,11 @@ const DIRECTIONS: Array[Direction.Value] = [
 	Direction.Value.RIGHT,
 ]
 const GRID_SIZES: Array[int] = [
+	35, 35, 35,
 	40, 40, 40,
-	45, 45, 45,
-	50, 50, 50, 50,
+	45, 45, 45, 45,
+	50, 50, 50, 50, 50,
 	55, 55, 55, 55, 55,
-	60, 60, 60, 60, 60,
 ]
 
 
@@ -32,30 +32,31 @@ static func generate(entry: Dictionary) -> Dictionary:
 	var svg := SvgMask.svg_from_rows(entry["rows"], source_size)
 	var mask := SvgMask.rasterize(svg, target)
 	if not SvgMask.cells_connected(mask, target):
-		return {"error": "Силуэт %s распался на части" % str(entry["name"])}
-	var profile := _profile(int(entry["level_id"]))
+		return _fail("Silhouette %s fell apart", [str(entry["name"])])
+	var profile := profile_for(int(entry["level_id"]))
+	if entry.has("profile"):
+		profile = entry["profile"]
 	var carved := _carve(mask, target, profile)
 	if carved.is_empty():
-		return {"error": "Не удалось собрать стрелки для %s" % str(entry["name"])}
+		return _fail("Could not place arrows for %s", [str(entry["name"])])
 	var level_text := _json(entry, carved, target)
 	if level_text.is_empty():
-		return {"error": "Стрелка не легла на поле %s" % str(entry["name"])}
+		return _fail("An arrow did not fit on %s", [str(entry["name"])])
 	var level := LevelData.from_json_text(level_text)
 	if not level.is_valid():
 		return {"error": "\n".join(level.errors)}
 	var pack := PackSolver.solve(level.board)
 	if not pack.solved or not PackSolver.replay(level.board, pack.order):
-		return {"error": "Независимый решатель отклонил %s" % str(entry["name"])}
+		return _fail("Independent solver rejected %s", [str(entry["name"])])
 	if not PackSolver.replay(level.board, level.solution):
-		return {"error": "Записанное решение не очищает %s" % str(entry["name"])}
+		return _fail("Recorded solution does not clear %s", [str(entry["name"])])
 	var metrics := _measure(level.board)
-	if target >= 8 and float(metrics["long_ratio"]) < 0.8:
-		return {
-			"error": "Слишком много коротких стрелок в %s (%s)" % [
-				str(entry["name"]),
-				str(metrics["length_hist"]),
-			]
-		}
+	if (
+		not bool(entry.get("relax", false))
+		and target >= 8
+		and float(metrics["long_ratio"]) < 0.8
+	):
+		return _fail("Too many short arrows in %s (%s)", [str(entry["name"]), str(metrics["length_hist"])])
 	metrics["json"] = level_text
 	metrics["svg"] = svg
 	metrics["states"] = pack.states_checked
@@ -63,6 +64,18 @@ static func generate(entry: Dictionary) -> Dictionary:
 	metrics["grid"] = target
 	metrics["verified"] = true
 	return metrics
+
+
+static func _fail(key: String, args: Array) -> Dictionary:
+	return {
+		"error": key % args,
+		"error_key": key,
+		"error_args": args,
+	}
+
+
+static func profile_for(level_id: int) -> Dictionary:
+	return _profile(level_id)
 
 
 static func _profile(level_id: int) -> Dictionary:

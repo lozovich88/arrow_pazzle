@@ -4,6 +4,7 @@ extends RefCounted
 func run() -> int:
 	var failed := 0
 	failed += _expect("WHEN square silhouette is generated EXPECT solvable level", _square())
+	failed += _expect("WHEN custom profile is passed EXPECT solvable level", _custom_profile())
 	return failed
 
 
@@ -36,6 +37,24 @@ func _square() -> bool:
 		and covered == 9
 		and longest >= 2
 	)
+
+
+func _custom_profile() -> bool:
+	var entry := {
+		"level_id": 20,
+		"name": "Square",
+		"size": 3,
+		"target_size": 3,
+		"difficulty": "very_easy",
+		"rows": ["###", "###", "###"],
+		"profile": LevelGenerator.profile_for(1),
+		"relax": true,
+	}
+	var result: Dictionary = LevelGenerator.generate(entry)
+	if result.has("error"):
+		push_error(str(result["error"]))
+		return false
+	return int(result["grid"]) == 3 and bool(result["verified"])
 
 
 func _expect(test_name: String, passed: bool) -> int:

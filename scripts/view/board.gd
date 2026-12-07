@@ -35,9 +35,6 @@ func setup(session: LevelSession) -> void:
 		child.queue_free()
 	_views.clear()
 	_session = session
-	var renderer := BoardRenderer.new()
-	renderer.columns = session.board.width
-	renderer.rows = session.board.height
 	_cell_size = _logical_cell(session.board.width)
 	_zoom = 1.0
 	_pan = Vector2.ZERO
@@ -48,22 +45,18 @@ func setup(session: LevelSession) -> void:
 	_pinch_distance = 0.0
 	_pinch_center = Vector2.ZERO
 	_gesture_driven = false
-	renderer.cell_size = _cell_size
-	add_child(renderer)
-	var palette_index := 0
 	for arrow_id in session.board.arrow_ids():
 		var model: ArrowModel = session.board.arrows[arrow_id]
 		var view := Arrow.new()
 		view.setup(
 			model,
 			_cell_size,
-			_color_for(palette_index),
+			Palette.random_arrow_color(),
 			session.board.width,
 			session.board.height
 		)
 		add_child(view)
 		_views[arrow_id] = view
-		palette_index += 1
 	_session.removal_accepted.connect(_on_removal_accepted)
 	_session.removal_blocked.connect(_on_removal_blocked)
 
@@ -445,14 +438,3 @@ func _disconnect_session() -> void:
 		_session.removal_accepted.disconnect(_on_removal_accepted)
 	if _session.removal_blocked.is_connected(_on_removal_blocked):
 		_session.removal_blocked.disconnect(_on_removal_blocked)
-
-
-func _color_for(index: int) -> Color:
-	var palette: Array[Color] = [
-		Color(0.910, 0.365, 0.298),
-		Color(0.239, 0.545, 0.992),
-		Color(0.949, 0.757, 0.306),
-		Color(0.235, 0.749, 0.478),
-		Color(0.780, 0.490, 1.0),
-	]
-	return palette[index % palette.size()]

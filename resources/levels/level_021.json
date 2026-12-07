@@ -1,0 +1,21 @@
+{
+  "level_id": 21,
+  "name": "Звезда",
+  "width": 7,
+  "height": 7,
+  "lives": 3,
+  "difficulty": "very_easy",
+  "arrow_count": 8,
+  "arrows": [
+    {"id": 1, "x": 2, "y": 0, "dir": "RIGHT", "length": 2, "pts": [2, 0, 3, 0]},
+    {"id": 2, "x": 5, "y": 0, "dir": "UP", "length": 4, "pts": [5, 0, 5, 1, 4, 1, 4, 0]},
+    {"id": 3, "x": 1, "y": 1, "dir": "DOWN", "length": 1, "pts": [1, 1]},
+    {"id": 4, "x": 2, "y": 2, "dir": "RIGHT", "length": 3, "pts": [2, 2, 2, 1, 3, 1]},
+    {"id": 5, "x": 0, "y": 3, "dir": "LEFT", "length": 6, "pts": [0, 3, 0, 2, 1, 2, 1, 3, 1, 4, 0, 4]},
+    {"id": 6, "x": 3, "y": 3, "dir": "LEFT", "length": 1, "pts": [3, 3]},
+    {"id": 7, "x": 2, "y": 6, "dir": "DOWN", "length": 5, "pts": [2, 6, 2, 5, 2, 4, 3, 4, 3, 5]},
+    {"id": 8, "x": 4, "y": 6, "dir": "RIGHT", "length": 9, "pts": [4, 6, 4, 5, 4, 4, 4, 3, 4, 2, 5, 2, 5, 3, 5, 4, 6, 4]}
+  ],
+  "solution": [2, 5, 7, 8, 1, 4, 3, 6],
+  "solution_verified": true
+}

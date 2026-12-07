@@ -2,6 +2,7 @@ class_name Arrow
 extends Node2D
 
 const HEAD_LENGTH := 0.40
+const LIFE_LOST := Color("D61F3C")
 
 var arrow_id: int = -1
 var _cells: Array[Vector2i] = []
@@ -94,9 +95,9 @@ func play_hint() -> void:
 	_stop_pulse()
 	z_index = 2
 	_pulse = create_tween()
-	_pulse.tween_property(self, "modulate", Color(0.65, 0.88, 1.0), 0.12)
+	_pulse.tween_property(self, "modulate", Palette.ICE, 0.12)
 	_pulse.tween_property(self, "modulate", Color.WHITE, 0.12)
-	_pulse.tween_property(self, "modulate", Color(0.65, 0.88, 1.0), 0.12)
+	_pulse.tween_property(self, "modulate", Palette.ICE, 0.12)
 	_pulse.tween_property(self, "modulate", Color.WHITE, 0.14)
 	_pulse.finished.connect(func() -> void:
 		z_index = 0
@@ -107,7 +108,7 @@ func play_highlight() -> void:
 	_stop_pulse()
 	z_index = 2
 	_pulse = create_tween()
-	_pulse.tween_property(self, "modulate", Color(1.7, 1.35, 0.55), 0.08)
+	_pulse.tween_property(self, "modulate", Palette.ICE, 0.08)
 	_pulse.tween_property(self, "modulate", Color.WHITE, 0.16)
 	_pulse.finished.connect(func() -> void:
 		z_index = 0
@@ -120,6 +121,7 @@ func _draw() -> void:
 		return
 	var step := _step()
 	var head: Vector2 = centers[centers.size() - 1]
+	var paint := LIFE_LOST if _life_spent else _color
 	var shaft := maxf(2.0, _cell_size * 0.22)
 	var first_step := step
 	if centers.size() >= 2:
@@ -135,15 +137,13 @@ func _draw() -> void:
 	for index in range(1, centers.size() - 1):
 		shaft_points.append(centers[index])
 	shaft_points.append(neck)
-	draw_polyline(shaft_points, _color, shaft, true)
+	draw_polyline(shaft_points, paint, shaft, true)
 	var side := Vector2(-step.y, step.x)
 	var head_width := shaft * 1.15
 	draw_colored_polygon(
 		PackedVector2Array([tip, neck + side * head_width, neck - side * head_width]),
-		_color
+		paint
 	)
-	if _life_spent:
-		draw_circle(tail - first_step * _cell_size * 0.02, maxf(3.0, _cell_size * 0.08), Color(0.91, 0.36, 0.30))
 
 
 func _display_centers() -> Array[Vector2]:
