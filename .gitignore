@@ -2,3 +2,8 @@
 .godot/
 .idea/
 
+android/yandex_ads/.gradle/
+android/yandex_ads/build/
+android/yandex_ads/plugin/build/
+android/yandex_ads/local.properties
+

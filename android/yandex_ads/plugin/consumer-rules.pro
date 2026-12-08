@@ -1,0 +1,2 @@
+-keep class com.arrowpuzzle.yandexads.** { *; }
+-keep class com.yandex.mobile.ads.** { *; }

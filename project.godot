@@ -19,6 +19,10 @@ config/icon="res://icon.svg"
 
 Locale="*res://scripts/services/locale_catalog.gd"
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/yandex_ads/plugin.cfg")
+
 [display]
 
 window/size/viewport_width=720

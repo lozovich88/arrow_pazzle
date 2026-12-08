@@ -18,13 +18,14 @@ const LEVEL_COUNT := 20
 
 const _AudioService = preload("res://scripts/services/audio_service.gd")
 const _AdPolicy = preload("res://scripts/services/ad_policy.gd")
-const _MockAdService = preload("res://scripts/services/mock_ad_service.gd")
+const _YandexAdService = preload("res://scripts/services/yandex_ad_service.gd")
 const _SaveManager = preload("res://scripts/services/save_manager.gd")
+const _VictoryBurst = preload("res://scripts/view/victory_burst.gd")
 
 var _session: LevelSession
 var _font: SystemFont
 var _audio: AudioService
-var _ads: MockAdService
+var _ads: _YandexAdService
 var _ad_policy: AdPolicy
 var _save: SaveManager
 var _menu: Control
@@ -44,9 +45,14 @@ var _loaded_level: int = 0
 var _level_title: Label
 var _level_back: Button
 var _victory: Control
+var _victory_dimmer: ColorRect
+var _victory_burst: _VictoryBurst
+var _victory_card: Panel
+var _victory_mark: Label
 var _victory_text: Label
 var _victory_next: Button
 var _victory_menu: Button
+var _victory_tween: Tween
 var _victory_level: int = 0
 var _victory_has_next: bool = false
 
@@ -72,7 +78,7 @@ func _ready() -> void:
 	_save.apply_to_audio(_audio)
 	_ad_policy = _AdPolicy.new()
 	_save.apply_to_policy(_ad_policy)
-	_ads = _MockAdService.new()
+	_ads = _YandexAdService.new()
 	_ads.ads_removed = _ad_policy.ads_removed
 	add_child(_ads)
 	_retry.pressed.connect(_on_retry)
@@ -93,8 +99,7 @@ func _ready() -> void:
 
 
 func _start_level(resume: bool) -> void:
-	if _victory != null:
-		_victory.visible = false
+	_hide_victory()
 	var level := _load_level()
 	_title.text = tr("Level %d") % _save.current_level
 	_loaded_level = _save.current_level
@@ -472,31 +477,49 @@ func _build_victory() -> void:
 	_victory.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_victory.mouse_filter = Control.MOUSE_FILTER_STOP
 	_victory.visible = false
-	var dimmer := ColorRect.new()
-	dimmer.color = Color(Palette.INK, 0.78)
-	dimmer.set_anchors_preset(Control.PRESET_FULL_RECT)
-	dimmer.mouse_filter = Control.MOUSE_FILTER_STOP
-	_victory.add_child(dimmer)
-	var card := Panel.new()
-	card.set_anchors_preset(Control.PRESET_CENTER)
-	card.offset_left = -220.0
-	card.offset_top = -160.0
-	card.offset_right = 220.0
-	card.offset_bottom = 160.0
-	card.add_theme_stylebox_override("panel", _flat(Palette.NAVY))
-	_victory.add_child(card)
+	_victory_dimmer = ColorRect.new()
+	_victory_dimmer.color = Color(Palette.INK, 0.78)
+	_victory_dimmer.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_victory_dimmer.mouse_filter = Control.MOUSE_FILTER_STOP
+	_victory.add_child(_victory_dimmer)
+	_victory_burst = _VictoryBurst.new()
+	_victory_burst.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_victory_burst.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_victory.add_child(_victory_burst)
+	_victory_card = Panel.new()
+	_victory_card.set_anchors_preset(Control.PRESET_CENTER)
+	_victory_card.offset_left = -220.0
+	_victory_card.offset_top = -180.0
+	_victory_card.offset_right = 220.0
+	_victory_card.offset_bottom = 180.0
+	_victory_card.pivot_offset = Vector2(220.0, 180.0)
+	_victory_card.add_theme_stylebox_override("panel", _flat(Palette.NAVY))
+	_victory.add_child(_victory_card)
+	_victory_mark = Label.new()
+	_victory_mark.text = "✓"
+	_victory_mark.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_victory_mark.offset_left = -48.0
+	_victory_mark.offset_top = 16.0
+	_victory_mark.offset_right = 48.0
+	_victory_mark.offset_bottom = 92.0
+	_victory_mark.pivot_offset = Vector2(48.0, 38.0)
+	_victory_mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_victory_mark.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_apply_font(_victory_mark, 56)
+	_victory_mark.add_theme_color_override("font_color", Color("F5EBFA"))
+	_victory_card.add_child(_victory_mark)
 	_victory_text = Label.new()
 	_victory_text.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	_victory_text.offset_left = 24.0
-	_victory_text.offset_top = 28.0
+	_victory_text.offset_top = 100.0
 	_victory_text.offset_right = -24.0
-	_victory_text.offset_bottom = 108.0
+	_victory_text.offset_bottom = 176.0
 	_victory_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_victory_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_victory_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_apply_font(_victory_text, 28)
 	_victory_text.add_theme_color_override("font_color", Palette.ICE)
-	card.add_child(_victory_text)
+	_victory_card.add_child(_victory_text)
 	_victory_next = _action_button(tr("Next"), Palette.ICE)
 	_victory_next.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_victory_next.offset_left = -140.0
@@ -504,7 +527,7 @@ func _build_victory() -> void:
 	_victory_next.offset_right = 140.0
 	_victory_next.offset_bottom = -84.0
 	_victory_next.pressed.connect(_on_next_level)
-	card.add_child(_victory_next)
+	_victory_card.add_child(_victory_next)
 	_victory_menu = _action_button(tr("Menu"), Palette.NAVY)
 	_victory_menu.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_victory_menu.offset_left = -140.0
@@ -512,11 +535,12 @@ func _build_victory() -> void:
 	_victory_menu.offset_right = 140.0
 	_victory_menu.offset_bottom = -16.0
 	_victory_menu.pressed.connect(_on_victory_menu)
-	card.add_child(_victory_menu)
+	_victory_card.add_child(_victory_menu)
 	add_child(_victory)
 
 
 func _show_victory(completed: int, has_next: bool) -> void:
+	var opening := not _victory.visible
 	_victory_level = completed
 	_victory_has_next = has_next
 	if has_next:
@@ -524,25 +548,62 @@ func _show_victory(completed: int, has_next: bool) -> void:
 	else:
 		_victory_text.text = tr("All levels complete")
 	_victory_next.visible = has_next
+	if opening:
+		_prepare_victory_animation()
 	_victory.visible = true
+	if opening:
+		_play_victory_animation()
+
+
+func _prepare_victory_animation() -> void:
+	if _victory_tween != null and _victory_tween.is_valid():
+		_victory_tween.kill()
+	_victory_dimmer.color = Color(Palette.INK, 0.0)
+	_victory_card.scale = Vector2(0.7, 0.7)
+	_victory_card.modulate.a = 0.0
+	_victory_mark.scale = Vector2(0.15, 0.15)
+
+
+func _play_victory_animation() -> void:
+	_victory_burst.play()
+	_victory_tween = create_tween()
+	_victory_tween.set_parallel(true)
+	_victory_tween.tween_property(_victory_dimmer, "color:a", 0.78, 0.26)
+	_victory_tween.tween_property(_victory_card, "modulate:a", 1.0, 0.2)
+	_victory_tween.tween_property(_victory_card, "scale", Vector2.ONE, 0.46) \
+		.set_trans(Tween.TRANS_BACK) \
+		.set_ease(Tween.EASE_OUT)
+	_victory_tween.tween_property(_victory_mark, "scale", Vector2.ONE, 0.42) \
+		.set_trans(Tween.TRANS_BACK) \
+		.set_ease(Tween.EASE_OUT) \
+		.set_delay(0.16)
+
+
+func _hide_victory() -> void:
+	if _victory == null:
+		return
+	if _victory_tween != null and _victory_tween.is_valid():
+		_victory_tween.kill()
+	if _victory_burst != null:
+		_victory_burst.stop()
+	_victory.visible = false
 
 
 func _on_next_level() -> void:
 	_audio.play_tap()
-	_victory.visible = false
+	_hide_victory()
 	_start_level(true)
 
 
 func _on_victory_menu() -> void:
-	_victory.visible = false
+	_hide_victory()
 	_show_main_menu(true)
 
 
 func _show_main_menu(play_sound: bool) -> void:
 	if play_sound:
 		_audio.play_tap()
-	if _victory != null:
-		_victory.visible = false
+	_hide_victory()
 	_persist_run()
 	_menu_play.text = tr("Continue") if _save.run_active else tr("Play")
 	_menu.visible = true

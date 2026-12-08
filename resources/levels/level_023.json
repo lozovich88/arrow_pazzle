@@ -1,0 +1,22 @@
+{
+  "level_id": 23,
+  "name": "Star",
+  "width": 7,
+  "height": 7,
+  "lives": 3,
+  "difficulty": "very_easy",
+  "arrow_count": 9,
+  "arrows": [
+    {"id": 1, "x": 1, "y": 0, "dir": "UP", "length": 6, "pts": [1, 0, 2, 0, 2, 1, 1, 1, 0, 1, 0, 0]},
+    {"id": 2, "x": 3, "y": 1, "dir": "LEFT", "length": 6, "pts": [3, 1, 3, 2, 4, 2, 4, 1, 4, 0, 3, 0]},
+    {"id": 3, "x": 6, "y": 1, "dir": "RIGHT", "length": 6, "pts": [6, 1, 6, 0, 5, 0, 5, 1, 5, 2, 6, 2]},
+    {"id": 4, "x": 0, "y": 3, "dir": "DOWN", "length": 1, "pts": [0, 3]},
+    {"id": 5, "x": 6, "y": 3, "dir": "UP", "length": 8, "pts": [6, 3, 5, 3, 5, 4, 4, 4, 4, 3, 3, 3, 2, 3, 2, 2]},
+    {"id": 6, "x": 6, "y": 4, "dir": "DOWN", "length": 8, "pts": [6, 4, 6, 5, 6, 6, 5, 6, 5, 5, 4, 5, 3, 5, 3, 6]},
+    {"id": 7, "x": 1, "y": 5, "dir": "LEFT", "length": 9, "pts": [1, 5, 1, 6, 0, 6, 0, 5, 0, 4, 1, 4, 1, 3, 1, 2, 0, 2]},
+    {"id": 8, "x": 2, "y": 6, "dir": "RIGHT", "length": 4, "pts": [2, 6, 2, 5, 2, 4, 3, 4]},
+    {"id": 9, "x": 4, "y": 6, "dir": "LEFT", "length": 1, "pts": [4, 6]}
+  ],
+  "solution": [1, 3, 6, 7, 2, 5, 4, 8, 9],
+  "solution_verified": true
+}
